@@ -246,7 +246,7 @@ components:
       type: string
       maxLength: 4
       enum: [eSIM, pSIM]
-      description: Type of the SIM associated with the phone number as a result of the relevant SIM swap event, that is, the event behind `latestSimChange`. It is omitted when not available.
+      description: Type of the SIM associated with the phone number as a result of the relevant SIM swap event, that is, the latest SIM swap within the requested `maxAge` window for `/check`, or the event behind `latestSimChange` for `/retrieve-date`. `eSIM` covers any remotely provisioned embedded SIM and `pSIM` the removable physical card. It is omitted when no SIM swap event is returned (`swapped` is `false`, `latestSimChange` is `null`) or when not available.
       example: eSIM
     assuredTransfer:
       type: boolean

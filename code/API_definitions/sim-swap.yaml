@@ -250,7 +250,7 @@ components:
       example: eSIM
     AssuredTransfer:
       type: boolean
-      description: Indicates whether the relevant SIM swap event was performed through a CSP-verified transfer flow requiring possession or control of the previously active SIM or a trusted device. It is only applicable when `simType` is `eSIM`. It is omitted when the CSP cannot determine it, does not support it or is not permitted to disclose it, and an omitted value means unknown. A value of `true` is not a guarantee that the SIM swap is legitimate.
+      description: Indicates whether the relevant SIM swap event (the latest one within the requested `maxAge` window for `/check`, or the event behind `latestSimChange` for `/retrieve-date`) was performed through a CSP-verified transfer flow requiring possession or control of the previously active SIM or a trusted device. It is only applicable when `simType` is `eSIM`. It is omitted when no SIM swap event is returned (`swapped` is `false`, `latestSimChange` is `null`), or when the CSP cannot determine it, does not support it or is not permitted to disclose it, and an omitted value means unknown. A value of `true` is not a guarantee that the SIM swap is legitimate.
       example: true
     SimSwapInfo:
       type: object

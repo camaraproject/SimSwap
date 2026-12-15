@@ -80,8 +80,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation retrieveSimSwapDate
     And the response optionally contains the property "$.simType" with value "eSIM"
     And the response optionally contains the property "$.assuredTransfer" with value true
 
-  # This scenario applies when the returned information includes the physical SIM type
-  # and the transfer is known not to be assured.
+  # This scenario applies only if the API Provider supports and returns the optional SIM information.
+  # The returned information includes the pSIM type and the assurance of the transfer.
   @retrieve_sim_swap_date_7_optional_sim_swap_information_psim_not_assured
   Scenario: Retrieves SIM swap date with pSIM and non-assured transfer information
     Given a valid phone number identified by the token or provided in the request body

@@ -242,7 +242,7 @@ components:
     openId:
       $ref: "../common/CAMARA_common.yaml#/components/securitySchemes/openId"
   schemas:
-    simType:
+    SimType:
       type: string
       maxLength: 4
       enum: [eSIM, pSIM]

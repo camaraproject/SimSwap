@@ -289,7 +289,7 @@ components:
         simType:
           $ref: "#/components/schemas/SimType"
         assuredTransfer:
-          $ref: "#/components/schemas/assuredTransfer"
+          $ref: "#/components/schemas/AssuredTransfer"
     PhoneNumber:
       $ref: "../common/CAMARA_common.yaml#/components/schemas/PhoneNumber"
     CreateCheckSimSwap:

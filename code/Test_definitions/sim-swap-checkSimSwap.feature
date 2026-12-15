@@ -58,6 +58,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
   @check_sim_swap_5_out_of_max_age
   Scenario: Check that the response shows that the SIM has not been swapped when the last swap was before the maxAge field
@@ -67,6 +69,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
   @check_sim_swap_6_no_sim_swap_no_max_age
   Scenario: Check that the response shows that the SIM has not been swapped - maxAge is not provided in the request parameter
@@ -76,6 +80,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
   @check_sim_swap_7_no_sim_swap_with_max_age
   Scenario Outline: Check that the response shows that the SIM has not been swapped - maxAge is provided in the request parameter
@@ -86,6 +92,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
     Examples:
       | hours |

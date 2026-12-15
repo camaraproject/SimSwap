@@ -275,7 +275,7 @@ components:
         simType:
           $ref: "#/components/schemas/SimType"
         assuredTransfer:
-          $ref: "#/components/schemas/assuredTransfer"
+          $ref: "#/components/schemas/AssuredTransfer"
     CheckSimSwapInfo:
       type: object
       description: Definition of the data that can be returned in the response body for check operation

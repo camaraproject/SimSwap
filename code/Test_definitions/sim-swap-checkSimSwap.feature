@@ -58,6 +58,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
   @check_sim_swap_5_out_of_max_age
   Scenario: Check that the response shows that the SIM has not been swapped when the last swap was before the maxAge field
@@ -67,6 +69,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
   @check_sim_swap_6_no_sim_swap_no_max_age
   Scenario: Check that the response shows that the SIM has not been swapped - maxAge is not provided in the request parameter
@@ -76,6 +80,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
   @check_sim_swap_7_no_sim_swap_with_max_age
   Scenario Outline: Check that the response shows that the SIM has not been swapped - maxAge is provided in the request parameter
@@ -86,6 +92,8 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
     When the request "checkSimSwap" is sent
     Then the response status code is 200
     And the value of response property "$.swapped" == false
+    And the response does not contain the property "$.simType"
+    And the response does not contain the property "$.assuredTransfer"
 
     Examples:
       | hours |
@@ -93,6 +101,34 @@ Feature: CAMARA SIM Swap API, vwip - Operation checkSimSwap
       | 120   |
       | 24    |
       | 12    |
+
+  # This scenario applies only if the API Provider supports and returns the optional SIM information
+  # when a SIM swap is detected.
+  @check_sim_swap_8_optional_sim_swap_information_esim_assured
+  Scenario: Check SIM swap with eSIM and assured transfer information
+    Given a valid phone number identified by the token or provided in the request body
+    And the SIM for this phone number has been swapped within the requested maxAge window
+    And the SIM type associated with the latest SIM swap event within the maxAge window is "eSIM"
+    And the latest SIM swap event within the maxAge window was performed through an assured transfer flow
+    When the request "checkSimSwap" is sent
+    Then the response status code is 200
+    And the value of response property "$.swapped" == true
+    And the response optionally contains the property "$.simType" with value "eSIM"
+    And the response optionally contains the property "$.assuredTransfer" with value true
+
+  # This scenario applies only if the API Provider supports and returns the optional SIM information
+  # when a SIM swap is detected.
+  @check_sim_swap_9_optional_sim_swap_information_psim_not_assured
+  Scenario: Check SIM swap with pSIM and non-assured transfer information
+    Given a valid phone number identified by the token or provided in the request body
+    And the SIM for this phone number has been swapped within the requested maxAge window
+    And the SIM type associated with the latest SIM swap event within the maxAge window is "pSIM"
+    And the latest SIM swap event within the maxAge window was not performed through an assured transfer flow
+    When the request "checkSimSwap" is sent
+    Then the response status code is 200
+    And the value of response property "$.swapped" == true
+    And the response optionally contains the property "$.simType" with value "pSIM"
+    And the response optionally contains the property "$.assuredTransfer" with value false
 
   # Generic 401 errors
 

@@ -38,6 +38,20 @@ info:
 
       - Note: In the specification of the API the 'maxAge' could be between 1 hour to 2400 hours. If this delay is not managed due to the operator's own privacy threshold (which in theory would likely be linked to local regulations in the country) and a request is performed with a value inferior to 2400 but superior to operator policy, then,  an error `400 OUT_OF_RANGE `is expected with an explicit message to explain the limitation like `Check monitor period could not exceed local regulations (30 days)`.
 
+    Additional information can optionally be returned:
+
+    - simType : what type of SIM (eSIM or physical SIM) the phone number is associated with after the relevant SIM Swap event:
+      - for /check, the latest swap within the requested maxAge window;
+      - for /retrieve-date, the event behind latestSimChange.
+
+    - assuredTransfer : indicates whether the swap was performed through a CSP-verified transfer flow that required possession or control of the previously active SIM or a trusted device.
+      - when `assuredTransfer=true`: the CSP knows that the SIM swap to an eSIM was performed through a CSP-verified transfer flow requiring possession or control of the previously active SIM or a trusted device. It is only applicable when `simType` is `eSIM`. Examples (non-normative): Apple eSIM Quick Transfer or Android eSIM Transfer. A transfer that relies solely on a one-time code sent to the previously active SIM or phone number MUST NOT be reported as an assured transfer.
+      - when `assuredTransfer=false`: the CSP could not confirm that the SIM swap was performed through such an assured transfer flow.
+      - if the CSP cannot determine this, does not support the attribute or is not permitted to disclose it, the field MUST be omitted. API consumers MUST treat an omitted `assuredTransfer` as unknown, not as `false`.
+      - `assuredTransfer=true` is not a guarantee that the SIM swap is legitimate. The risk assessment remains the responsibility of the API consumer.
+
+    Both `simType` and `assuredTransfer` refer only to the relevant SIM swap event and MUST be omitted when no SIM swap event is returned (`swapped` is `false` in /check, `latestSimChange` is `null` in /retrieve-date). When `latestSimChange` is the SIM activation date, `assuredTransfer` MUST be omitted.
+
     <!-- CAMARA:MANDATORY:authorization-and-authentication:BEGIN -->
 
     # Authorization and authentication
@@ -155,6 +169,8 @@ paths:
                   $ref: "#/components/examples/RETRIEVE_MONITORED_PERIOD"
                 RETRIEVE_MONITORED_NULL:
                   $ref: "#/components/examples/RETRIEVE_MONITORED_NULL"
+                RETRIEVE_DATE_WITH_OPTIONAL_SIM_INFORMATION:
+                  $ref: "#/components/examples/RETRIEVE_DATE_WITH_OPTIONAL_SIM_INFORMATION"
         "400":
           $ref: "../common/CAMARA_common.yaml#/components/responses/BadRequest400"
         "401":
@@ -204,6 +220,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CheckSimSwapInfo"
+              examples:
+                CHECK_SIM_SWAP:
+                  $ref: "#/components/examples/CHECK_SIM_SWAP"
+                CHECK_SIM_SWAP_WITH_OPTIONAL_SIM_INFORMATION:
+                  $ref: "#/components/examples/CHECK_SIM_SWAP_WITH_OPTIONAL_SIM_INFORMATION"
         "400":
           $ref: "../common/CAMARA_common.yaml#/components/responses/BadRequestWithRange400"
         "401":
@@ -221,6 +242,16 @@ components:
     openId:
       $ref: "../common/CAMARA_common.yaml#/components/securitySchemes/openId"
   schemas:
+    SimType:
+      type: string
+      maxLength: 4
+      enum: [eSIM, pSIM]
+      description: Type of the SIM associated with the phone number as a result of the relevant SIM swap event, that is, the latest SIM swap within the requested `maxAge` window for `/check`, or the event behind `latestSimChange` for `/retrieve-date`. `eSIM` covers any remotely provisioned embedded SIM and `pSIM` the removable physical card. It is omitted when no SIM swap event is returned (`swapped` is `false`, `latestSimChange` is `null`) or when not available.
+      example: eSIM
+    AssuredTransfer:
+      type: boolean
+      description: Indicates whether the relevant SIM swap event (the latest one within the requested `maxAge` window for `/check`, or the event behind `latestSimChange` for `/retrieve-date`) was performed through a CSP-verified transfer flow requiring possession or control of the previously active SIM or a trusted device. It is only applicable when `simType` is `eSIM`. It is omitted when no SIM swap event is returned (`swapped` is `false`, `latestSimChange` is `null`), or when the CSP cannot determine it, does not support it or is not permitted to disclose it, and an omitted value means unknown. A value of `true` is not a guarantee that the SIM swap is legitimate.
+      example: true
     SimSwapInfo:
       type: object
       description: Definition of the data that can be returned in the response body for retrieve-date operation
@@ -241,6 +272,10 @@ components:
           maximum: 999
           description: Timeframe in days for SIM card change supervision for the phone number. It could be valued in the response if the latest SIM swap occurred before this monitored period.
           example: 120
+        simType:
+          $ref: "#/components/schemas/SimType"
+        assuredTransfer:
+          $ref: "#/components/schemas/AssuredTransfer"
     CheckSimSwapInfo:
       type: object
       description: Definition of the data that can be returned in the response body for check operation
@@ -251,6 +286,10 @@ components:
           type: boolean
           description: Indicates whether the SIM card has been swapped during the
             period within the provided age.
+        simType:
+          $ref: "#/components/schemas/SimType"
+        assuredTransfer:
+          $ref: "#/components/schemas/AssuredTransfer"
     PhoneNumber:
       $ref: "../common/CAMARA_common.yaml#/components/schemas/PhoneNumber"
     CreateCheckSimSwap:
@@ -291,6 +330,28 @@ components:
       value:
         latestSimChange: null
         monitoredPeriod: 120
+    RETRIEVE_DATE_WITH_OPTIONAL_SIM_INFORMATION:
+      summary: Latest SIM swap date is sent back including simType and assuredTransfer information
+      description: Latest SIM swap date is sent back, and the new SIM is an eSIM created through a transfer flow that required possession or control of the previously active SIM or a trusted device
+      value:
+        latestSimChange: 2024-09-18T07:37:53.471829447Z
+        simType: "eSIM"
+        assuredTransfer: true
+    CHECK_SIM_SWAP:
+      summary: SIM swap detected
+      description: >
+        A SIM swap is detected within the requested maxAge window.
+      value:
+        swapped: true
+    CHECK_SIM_SWAP_WITH_OPTIONAL_SIM_INFORMATION:
+      summary: SIM swap detected with optional SIM information
+      description: >
+        A SIM swap is detected within the requested maxAge window, and the
+        response includes optional information about the relevant SIM swap event.
+      value:
+        swapped: true
+        simType: "pSIM"
+        assuredTransfer: false
     CHECK_2LEGS:
       summary: Check request without 3-legged access tokens
       description: Check request in 2-legs (with phoneNumber in the request body)

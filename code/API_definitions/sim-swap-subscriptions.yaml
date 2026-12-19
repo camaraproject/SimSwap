@@ -732,7 +732,7 @@ components:
         sinkCredential:
           credentialType: ACCESSTOKEN
           accessToken: "yJ2ZXIiOiIxLjAiLCJ0eXAiO..."
-          accessTokenExpiresUtc: "1717753038"
+          accessTokenExpiresUtc: "2024-06-07T09:37:18.000Z"
           accessTokenType: "bearer"
         types:
           - org.camaraproject.sim-swap-subscriptions.v0.swapped
@@ -749,7 +749,7 @@ components:
         sinkCredential:
           credentialType: ACCESSTOKEN
           accessToken: "yJ2ZXIiOiIxLjAiLCJ0eXAiO..."
-          accessTokenExpiresUtc: "1717753038"
+          accessTokenExpiresUtc: "2024-06-07T09:37:18.000Z"
           accessTokenType: "bearer"
         types:
           - org.camaraproject.sim-swap-subscriptions.v0.swapped

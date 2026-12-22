@@ -94,7 +94,6 @@ Feature: CAMARA SIM Swap API, vwip - Operation retrieveSimSwapDate
     And the response optionally contains the property "$.simType" with value "pSIM"
     And the response optionally contains the property "$.assuredTransfer" with value false
 
- 
   # Generic 401 errors
   @retrieve_sim_swap_date_401.1_no_authorization_header
   Scenario: No Authorization header
